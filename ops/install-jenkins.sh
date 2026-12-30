@@ -26,7 +26,7 @@ User=fielddesk-ci
 SupplementaryGroups=docker
 Environment=JENKINS_HOME=/var/lib/fielddesk-jenkins
 WorkingDirectory=/var/lib/fielddesk-jenkins
-ExecStart=/usr/bin/java -Xmx768m -Djenkins.install.runSetupWizard=false -jar /var/lib/fielddesk-jenkins/jenkins.war --httpListenAddress=127.0.0.1 --httpPort=8181
+ExecStart=/usr/bin/java -Djava.net.preferIPv4Stack=true -Xmx768m -Djenkins.install.runSetupWizard=false -jar /var/lib/fielddesk-jenkins/jenkins.war --httpListenAddress=127.0.0.1 --httpPort=8181
 Restart=on-failure
 [Install]
 WantedBy=multi-user.target

@@ -3,7 +3,8 @@ set -euo pipefail
 image=${1:?image required}
 revision=${2:?revision required}
 # Switch traffic only after the candidate answers with the expected revision.
-exec 9>"/tmp/fielddesk-deploy.lock"
+if [[ ! -e /tmp/fielddesk-deploy.lock ]]; then touch /tmp/fielddesk-deploy.lock; fi
+exec 9<"/tmp/fielddesk-deploy.lock"
 flock 9
 docker run -d --rm --name "fielddesk-check-$$" -p 127.0.0.1::8080 "$image" >/dev/null
 trap 'docker stop "fielddesk-check-$$" >/dev/null 2>&1 || true' EXIT
