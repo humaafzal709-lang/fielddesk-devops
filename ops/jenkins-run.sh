@@ -9,5 +9,5 @@ trap 'rm -f "$auth"' EXIT
 chmod 600 "$auth"
 printf 'fielddesk-admin:%s' "$(cat /var/lib/fielddesk-jenkins/admin-password)" > "$auth"
 cli=/var/lib/fielddesk-jenkins/cli.jar
-curl -fsS "$server/jnlpJars/jenkins-cli.jar" -o "$cli"
-java -jar "$cli" -s "$server" -auth "@$auth" build "$job" -s -v
+curl --retry 45 --retry-delay 2 --retry-all-errors -fsS "$server/jnlpJars/jenkins-cli.jar" -o "$cli"
+java -jar "$cli" -http -s "$server" -auth "@$auth" build "$job" -s -v
