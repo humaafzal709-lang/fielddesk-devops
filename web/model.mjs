@@ -8,5 +8,5 @@ export function toggle(tasks, id) {
   return tasks.map(task => task.id === id ? {...task, done:!task.done} : task);
 }
 export function visible(tasks, filter) {
-  return tasks.filter(task => filter === 'All' || (filter === 'Done' ? task.done : !task.done));
+  return tasks.filter(task => filter === 'All' || (filter === 'High' ? task.priority === 'High' : filter === 'Done' ? task.done : !task.done));
 }
