@@ -4,6 +4,7 @@ import hudson.plugins.git.GitSCM
 import org.jenkinsci.plugins.workflow.job.WorkflowJob
 import org.jenkinsci.plugins.workflow.cps.CpsScmFlowDefinition
 def j = Jenkins.get()
+jenkins.model.JenkinsLocationConfiguration.get().setUrl('http://127.0.0.1:8181/')
 if (!(j.securityRealm instanceof HudsonPrivateSecurityRealm)) {
     def realm = new HudsonPrivateSecurityRealm(false)
     realm.createAccount('fielddesk-admin', new File(j.rootDir, 'admin-password').text.trim())
