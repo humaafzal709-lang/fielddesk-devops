@@ -1,0 +1,56 @@
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --offline && npm test && npm run build
+        env:
+          REVISION: ${{ github.sha }}
+      - name: Build, verify and publish container
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image=ghcr.io/$GITHUB_REPOSITORY:$GITHUB_SHA
+          docker build --build-arg REVISION="$GITHUB_SHA" -t "$image" .
+          docker run -d -p 127.0.0.1:8180:8080 "$image"
+          curl --retry 10 --retry-all-errors -fsS http://localhost:8180/health.json | grep "$GITHUB_SHA"
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
+      - name: Verify published revision
+        env:
+          SITE: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          for n in $(seq 1 30); do
+            if curl -fsS "${SITE%/}/health.json?rev=$GITHUB_SHA" | grep "$GITHUB_SHA"; then exit 0; fi
+            sleep 5
+          done
+          exit 1
