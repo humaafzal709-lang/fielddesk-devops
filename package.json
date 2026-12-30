@@ -1,0 +1,1 @@
+{"name":"fielddesk","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node --test","build":"node ops/build.mjs","start":"node ops/server.mjs"}}
